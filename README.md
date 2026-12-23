@@ -17,7 +17,7 @@
 - مرور کلمه‌های سخت و حالت سازنده با قلب نامحدود
 
 ## اجرا
-نسخهٔ زنده: https://rezaabeed.github.io/reza-agent/razan/
+نسخهٔ زنده: https://rezaabeed.github.io/razan/
 همچنین داخل Mein Hafen کنار Reza Agent: https://myden.reza-abedini001.workers.dev
 
 تک‌فایل `index.html` است و روی گوشی مثل اپ باز می‌شود. اسم و شخصیت از ثابت `APP` در ابتدای اسکریپت عوض می‌شوند.
