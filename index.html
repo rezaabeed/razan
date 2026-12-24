@@ -214,7 +214,12 @@ function pron(word,lang){ // تلفظ تقریبی خوانا
  return w.trim().split('').map(ch=>M[ch]!==undefined?M[ch]:ch).join('').replace(/-+/g,'-')}
 function speak(text){const cap=$('voicecap');if(cap){cap.textContent='🔊 '+text+'  •  تلفظ: '+pron(text,course().to);cap.classList.add('on');
  clearTimeout(speak.t);speak.t=setTimeout(()=>cap.classList.remove('on'),2600)}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=course().voice;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+ try{const u=new SpeechSynthesisUtterance(text);u.lang=course().voice;u.rate=.85;
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith(course().voice.slice(0,2)));
+  if(vs.length)u.voice=vs[0];
+  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();
+   setTimeout(()=>speechSynthesis.speak(u),120)}else speechSynthesis.speak(u);
+  speechSynthesis.resume()}catch(e){}}
 function shuffle(a){return a.sort(()=>Math.random()-.5)}
 let lesson=null;
 function wordsFor(u){const pool=allWords(u.level);
