@@ -75,6 +75,7 @@ body{background:linear-gradient(180deg,#e6c69c,#d9b47e)}
 
 .pron{font-size:19px;color:#8a5a1e;font-weight:800;text-align:center;margin-top:2px}
 .tip{background:#fff1de;border:2px dashed #f59a45;border-radius:16px;padding:12px;margin:12px 0;font-weight:700}
+.word,.teach .w{cursor:pointer}.word:active,.teach .w:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -291,6 +292,10 @@ function ask(){const words=lesson.words,i=lesson.i,w=words[i],c=course();
    if(built.length>=target.length)mark(normAns(built)===normAns(target),w[c.to])});chips.appendChild(b)});
   body.appendChild(chips);
  }}
+function tapSpeak(word){document.querySelectorAll('#q .word,.teach .w').forEach(e=>{e.title='🔊 بزن تا بخواند';e.onclick=()=>speak(word)})}
+const _ask=ask;ask=function(){_ask();const w=lesson.words[lesson.i],c=course();
+ const type=[0,1,1,3,2,3,4,1,3,1][lesson.i%10];
+ tapSpeak(type===2||type===0?w[c.to]:(type===1?w[c.from]:w[c.to]))};
 function mark(ok,correct){const w=lesson.words[lesson.i],c=course();beep(ok);
  if(ok){lesson.score++;$('fb').innerHTML='✅ آفرین! <b></b>';$('fb').querySelector('b').textContent=w[c.to];speak(w[c.to])}
  else{if(!S.creator){S.hearts=Math.max(0,S.hearts-1);if(!S.heartAt)S.heartAt=Date.now()}if(!S.hard.includes(w[c.to]))S.hard.push(w[c.to]);
