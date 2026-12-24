@@ -212,14 +212,18 @@ function pron(word,lang){ // تلفظ تقریبی خوانا
  dig.forEach(([a,b])=>{w=w.split(a).join(b)});
  const M={a:'ا',b:'ب',c:'ک',d:'د',e:'اِ',f:'ف',g:'گ',h:'ه',i:'ای',j:'ج',k:'ک',l:'ل',m:'م',n:'ن',o:'اُ',p:'پ',q:'ک',r:'ر',s:'س',t:'ت',u:'آ',v:'و',w:'و',x:'کس',y:'ی',z:'ز',' ':'-','-':'-'};
  return w.trim().split('').map(ch=>M[ch]!==undefined?M[ch]:ch).join('').replace(/-+/g,'-')}
-function speak(text){const cap=$('voicecap');if(cap){cap.textContent='🔊 '+text+'  •  تلفظ: '+pron(text,course().to);cap.classList.add('on');
- clearTimeout(speak.t);speak.t=setTimeout(()=>cap.classList.remove('on'),2600)}
- try{const u=new SpeechSynthesisUtterance(text);u.lang=course().voice;u.rate=.85;
-  const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith(course().voice.slice(0,2)));
-  if(vs.length)u.voice=vs[0];
-  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();
-   setTimeout(()=>speechSynthesis.speak(u),120)}else speechSynthesis.speak(u);
-  speechSynthesis.resume()}catch(e){}}
+function speak(text){const cap=$('voicecap');
+ try{if(cap){cap.textContent='🔊 '+text+'  •  تلفظ: '+pron(text,course().to);cap.classList.add('on');
+  clearTimeout(speak.t);speak.t=setTimeout(()=>cap.classList.remove('on'),3000)}}catch(e){}
+ const lang=course().voice.slice(0,2);
+ const fallback=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=course().voice;u.rate=.85;
+   speechSynthesis.speak(u);speechSynthesis.resume()}catch(e){}};
+ try{
+  if(speak.audio)speak.audio.pause();
+  const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+lang+'&q='+encodeURIComponent(text));
+  speak.audio=a;a.onerror=fallback;
+  const pr=a.play();if(pr&&pr.catch)pr.catch(fallback);
+ }catch(e){fallback()}}
 function shuffle(a){return a.sort(()=>Math.random()-.5)}
 let lesson=null;
 function wordsFor(u){const pool=allWords(u.level);
