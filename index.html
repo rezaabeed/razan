@@ -75,7 +75,7 @@ body{background:linear-gradient(180deg,#e6c69c,#d9b47e)}
 
 .pron{font-size:19px;color:#8a5a1e;font-weight:800;text-align:center;margin-top:2px}
 .tip{background:#fff1de;border:2px dashed #f59a45;border-radius:16px;padding:12px;margin:12px 0;font-weight:700}
-.word,.teach .w{cursor:pointer}.word:active,.teach .w:active{transform:scale(.97)}
+.word,.teach .w{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.word:active,.teach .w:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -213,11 +213,11 @@ function pron(word,lang){ // تلفظ تقریبی خوانا
  dig.forEach(([a,b])=>{w=w.split(a).join(b)});
  const M={a:'ا',b:'ب',c:'ک',d:'د',e:'اِ',f:'ف',g:'گ',h:'ه',i:'ای',j:'ج',k:'ک',l:'ل',m:'م',n:'ن',o:'اُ',p:'پ',q:'ک',r:'ر',s:'س',t:'ت',u:'آ',v:'و',w:'و',x:'کس',y:'ی',z:'ز',' ':'-','-':'-'};
  return w.trim().split('').map(ch=>M[ch]!==undefined?M[ch]:ch).join('').replace(/-+/g,'-')}
-function speak(text){const cap=$('voicecap');
- try{if(cap){cap.textContent='🔊 '+text+'  •  تلفظ: '+pron(text,course().to);cap.classList.add('on');
+function speak(text,langOverride){const cap=$('voicecap');
+ try{if(cap){cap.textContent='🔊 '+text+'  •  تلفظ: '+pron(text,langOverride||course().to);cap.classList.add('on');
   clearTimeout(speak.t);speak.t=setTimeout(()=>cap.classList.remove('on'),3000)}}catch(e){}
- const lang=course().voice.slice(0,2);
- const fallback=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=course().voice;u.rate=.85;
+ const lang=(langOverride||course().voice).slice(0,2);
+ const fallback=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=langOverride||course().voice;u.rate=.85;
    speechSynthesis.speak(u);speechSynthesis.resume()}catch(e){}};
  try{
   if(speak.audio)speak.audio.pause();
@@ -292,10 +292,10 @@ function ask(){const words=lesson.words,i=lesson.i,w=words[i],c=course();
    if(built.length>=target.length)mark(normAns(built)===normAns(target),w[c.to])});chips.appendChild(b)});
   body.appendChild(chips);
  }}
-function tapSpeak(word){document.querySelectorAll('#q .word,.teach .w').forEach(e=>{e.title='🔊 بزن تا بخواند';e.onclick=()=>speak(word)})}
+function tapSpeak(word,lang){document.querySelectorAll('#q .word,.teach .w').forEach(e=>{e.title='🔊 بزن تا بخواند';e.onclick=ev=>{ev.preventDefault();speak(word,lang)}})}
 const _ask=ask;ask=function(){_ask();const w=lesson.words[lesson.i],c=course();
  const type=[0,1,1,3,2,3,4,1,3,1][lesson.i%10];
- tapSpeak(type===2||type===0?w[c.to]:(type===1?w[c.from]:w[c.to]))};
+ tapSpeak(type===1?w[c.from]:w[c.to],type===1?c.from:c.to)};
 function mark(ok,correct){const w=lesson.words[lesson.i],c=course();beep(ok);
  if(ok){lesson.score++;$('fb').innerHTML='✅ آفرین! <b></b>';$('fb').querySelector('b').textContent=w[c.to];speak(w[c.to])}
  else{if(!S.creator){S.hearts=Math.max(0,S.hearts-1);if(!S.heartAt)S.heartAt=Date.now()}if(!S.hard.includes(w[c.to]))S.hard.push(w[c.to]);
