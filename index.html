@@ -72,6 +72,9 @@ body{background:linear-gradient(180deg,#e6c69c,#d9b47e)}
 .voicecap.on{display:block}
 *{scroll-behavior:smooth}
 .card{transition:box-shadow .2s}
+
+.pron{font-size:19px;color:#8a5a1e;font-weight:800;text-align:center;margin-top:2px}
+.tip{background:#fff1de;border:2px dashed #f59a45;border-radius:16px;padding:12px;margin:12px 0;font-weight:700}
 </style>
 </head>
 <body>
@@ -183,6 +186,13 @@ function renderHome(){
   if(!done)firstOpen=false;
   const off=(i%4===1)?'margin-right:90px':(i%4===3)?'margin-left:90px':'';
   html+=`<button class="node ${u.exam?'exam':''} ${cls}" style="${off}" onclick="startUnit('${u.id}')">${u.exam?'🏆':'⭐'}<small>${u.title}</small></button>`});
+ const TIPS=['A1: جملهٔ ساده = فاعل + فعل + مفعول. مثال: I drink water. / Ich trinke Wasser.',
+'A2: گذشتهٔ ساده را با ed بساز: worked, played. آلمانی: ich habe … gemacht.',
+'B1: برای برنامهٔ آینده will / werden به کار می‌رود: I will travel. / Ich werde reisen.',
+'B2: جمله‌های شرطی: If I had time, I would travel. / Wenn ich Zeit hätte, würde ich reisen.'];
+ const allW=TOPICS.flatMap(t=>t.words);const dw=allW[new Date().getDate()%allW.length];const cc=course();
+ html='<div class="tip">📅 کلمهٔ امروز: <b>'+dw[cc.to]+'</b> ('+pron(dw[cc.to],cc.to)+') = '+dw[cc.from]+'</div>'
+ +'<div class="tip">💡 نکتهٔ سطح '+LEVELS[S.level]+': '+TIPS[S.level]+'</div>'+html;
  html+='<p class="sub">مسیر ادامه دارد؛ بعد از B2 مرور، چالش هفتگی و کلمهٔ روزانه می‌آید.</p>';
  $('path').innerHTML='<div class="path">'+html+'</div>';renderStats()}
 function setCourse(id){S.course=id;save();renderHome()}
@@ -191,7 +201,18 @@ function show(v,btn){['home','review','profile','lesson','onboard','course'].for
  document.querySelector('nav').style.display=(v==='onboard'||v==='course')?'none':'flex';
  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');renderStats()}
 function goHome(){show('home');renderHome()}
-function speak(text){const cap=$('voicecap');if(cap){cap.textContent='🔊 '+text;cap.classList.add('on');
+
+function pron(word,lang){ // تلفظ تقریبی خوانا
+ let w=(' '+word.toLowerCase()+' ');
+ if(lang==='fa'){const M={'ا':'a','آ':'a','ب':'b','پ':'p','ت':'t','ث':'s','ج':'j','چ':'ch','ح':'h','خ':'kh','د':'d','ذ':'z','ر':'r','ز':'z','ژ':'zh','س':'s','ش':'sh','ص':'s','ض':'z','ط':'t','ظ':'z','ع':'','غ':'gh','ف':'f','ق':'gh','ک':'k','گ':'g','ل':'l','م':'m','ن':'n','و':'v','ه':'h','ی':'i','‌':'-',' ':' ','ً':'an'};
+  return word.split('').map(ch=>M[ch]!==undefined?M[ch]:ch).join('')}
+ const dig=lang==='de'
+  ?[['sch','ش'],['ch','خ'],['ei','ای'],['ie','ی'],['eu','اوی'],['äu','اوی'],['au','آو'],['ä','اِ'],['ö','اُ'],['ü','او'],['ß','س'],['ph','ف'],['th','ت'],['ck','ک'],['tz','تس'],['qu','کو'],['sp','شپ'],['st','شت'],['er ','اِر '],['e ','اِ ']]
+  :[['tion','شن'],['sion','ژن'],['ough','آف'],['ight','ایت'],['ea','ی'],['ee','ی'],['oo','او'],['ou','آو'],['ow','آو'],['ai','ای'],['ay','ای'],['ey','ای'],['ie','ای'],['oa','او'],['au','آ'],['aw','آ'],['ch','چ'],['sh','ش'],['th','ث'],['ph','ف'],['wh','و'],['ck','ک'],['ng','نگ'],['qu','کو'],['er ','اِر '],['e ',' ']];
+ dig.forEach(([a,b])=>{w=w.split(a).join(b)});
+ const M={a:'ا',b:'ب',c:'ک',d:'د',e:'اِ',f:'ف',g:'گ',h:'ه',i:'ای',j:'ج',k:'ک',l:'ل',m:'م',n:'ن',o:'اُ',p:'پ',q:'ک',r:'ر',s:'س',t:'ت',u:'آ',v:'و',w:'و',x:'کس',y:'ی',z:'ز',' ':'-','-':'-'};
+ return w.trim().split('').map(ch=>M[ch]!==undefined?M[ch]:ch).join('').replace(/-+/g,'-')}
+function speak(text){const cap=$('voicecap');if(cap){cap.textContent='🔊 '+text+'  •  تلفظ: '+pron(text,course().to);cap.classList.add('on');
  clearTimeout(speak.t);speak.t=setTimeout(()=>cap.classList.remove('on'),2600)}
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=course().voice;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 function shuffle(a){return a.sort(()=>Math.random()-.5)}
@@ -227,13 +248,13 @@ function ask(){const words=lesson.words,i=lesson.i,w=words[i],c=course();
  if(type===0){ // کارت آموزش کلمه
   $('q').textContent='کلمهٔ جدید';$('qsub').textContent='اول یادش بگیر، بعد تمرینش می‌کنیم';
   const d=el('<div class="teach"><div class="react">🪶</div><div class="w"></div><div class="m"></div></div>');
-  d.querySelector('.w').textContent=w[c.to];d.querySelector('.m').textContent=w[c.from];
+  d.querySelector('.w').textContent=w[c.to];d.querySelector('.m').textContent=w[c.from];const pr=document.createElement('div');pr.className='pron';pr.textContent='تلفظ: '+pron(w[c.to],c.to);d.appendChild(pr);
   const sp=btn('🔊 گوش کن',()=>speak(w[c.to]),'speakbtn');d.appendChild(sp);body.appendChild(d);speak(w[c.to]);
   nx.classList.remove('hidden');nx.onclick=()=>{lesson.i++;lesson.i<words.length?ask():finish()};
  }else if(type===1||type===2){ // معنی / شنیدن
   const listen=type===2;
   $('q').innerHTML='<div class="word"></div>';
-  $('q').querySelector('.word').textContent=listen?w[c.to]:w[c.from];
+  $('q').querySelector('.word').textContent=listen?w[c.to]:w[c.from];$('q').innerHTML+='<div class="pron">تلفظ: '+pron(listen?w[c.to]:w[c.from],listen?c.to:c.from)+'</div>';
   $('qsub').textContent=listen?('گوش کن؛ معنی '+c.fromName+' این کلمهٔ '+c.toName+' را انتخاب کن')
     :('معنی '+c.toName+' این کلمهٔ '+c.fromName+' را انتخاب کن');
   if(listen)body.appendChild(btn('▶️ پخش صدا',()=>speak(w[c.to]),'speakbtn'));
@@ -243,7 +264,7 @@ function ask(){const words=lesson.words,i=lesson.i,w=words[i],c=course();
     if(val!==corr)b.classList.add('wrong');mark(val===corr,corr)});opts.appendChild(b)});
   body.appendChild(opts);if(listen)speak(w[c.to]);
  }else if(type===3){ // نوشتن
-  $('q').innerHTML='<div class="word"></div>';$('q').querySelector('.word').textContent=w[c.from];
+  $('q').innerHTML='<div class="word"></div>';$('q').querySelector('.word').textContent=w[c.from];$('q').innerHTML+='<div class="pron">تلفظ: '+pron(w[c.from],c.from)+'</div>';
   $('qsub').textContent='معنی '+c.toName+' این کلمهٔ '+c.fromName+' را بنویس';
   const inp=document.createElement('input');inp.autocomplete='off';inp.placeholder='اینجا بنویس…';body.appendChild(inp);
   const opts=el('<div class="opts"></div>');
@@ -252,7 +273,7 @@ function ask(){const words=lesson.words,i=lesson.i,w=words[i],c=course();
   opts.appendChild(btn('نمی‌دانم',()=>mark(false,w[c.to])));body.appendChild(opts);
   setTimeout(()=>inp.focus(),50);
  }else{ // کامل کردن کلمه
-  $('q').innerHTML='<div class="word"></div>';$('q').querySelector('.word').textContent=w[c.from];
+  $('q').innerHTML='<div class="word"></div>';$('q').querySelector('.word').textContent=w[c.from];$('q').innerHTML+='<div class="pron">تلفظ: '+pron(w[c.from],c.from)+'</div>';
   $('qsub').textContent='کلمهٔ '+c.toName+' را با حرف‌ها کامل کن';
   const target=w[c.to].replace(/ /g,'');let built='';
   const ans=el('<div class="answer"></div>');body.appendChild(ans);
