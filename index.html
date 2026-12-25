@@ -327,6 +327,12 @@ function obNext(){const n=$('ob-name').value.trim();if(!n){alert('اول اسم�
 function finishOnboard(){save();goHome()}
 function editProfile(){if(S.profile){$('ob-name').value=S.profile.name;ob.avatar=S.profile.avatar;ob.goal=S.profile.goal}
  renderOnboard();show('onboard')}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('.word,.teach .w,.teach .m,.opts button,.tip b,.pron');
+ if(!t)return;const txt=t.textContent.replace(/^تلفظ:\s*/,'').trim();
+ if(!txt||txt.length>40)return;
+ const lang=/[\u0600-\u06FF]/.test(txt)?'fa':(/[äöüßÄÖÜ]/.test(txt)?'de':course().to);
+ speak(txt,lang)});
 if(!S.profile){renderOnboard();show('onboard')}else{renderHome()}
 
 </script>
