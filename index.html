@@ -370,5 +370,90 @@ document.addEventListener('click',e=>{
 if(!S.profile){renderOnboard();show('onboard')}else{renderHome()}
 
 </script>
-<script>(function(){if(document.getElementById('bubs'))return;var b=document.createElement('div');b.id='bubs';for(var i=0;i<16;i++){var s=document.createElement('i'),z=14+Math.random()*52;s.style.cssText='width:'+z+'px;height:'+z+'px;left:'+(Math.random()*100)+'%;animation-duration:'+(13+Math.random()*16)+'s;animation-delay:'+(-Math.random()*26)+'s';b.appendChild(s)}document.body.prepend(b)})();</script></body>
+<script>(function(){if(document.getElementById('bubs'))return;var b=document.createElement('div');b.id='bubs';for(var i=0;i<16;i++){var s=document.createElement('i'),z=14+Math.random()*52;s.style.cssText='width:'+z+'px;height:'+z+'px;left:'+(Math.random()*100)+'%;animation-duration:'+(13+Math.random()*16)+'s;animation-delay:'+(-Math.random()*26)+'s';b.appendChild(s)}document.body.prepend(b)})();// Razan extras: sentence building, smart review, daily challenge, natural voice
+let rzGame=null;
+function rzCard(){
+  const home=document.getElementById('view-home');if(!home||document.getElementById('rzExtras'))return;
+  const d=document.createElement('div');d.className='card';d.id='rzExtras';
+  const today=new Date().toDateString(),done=S.chalDay===today;
+  d.innerHTML='<h3>🎮 تمرین‌های تازه</h3>'
+  +'<button class="primary" style="margin:6px 0" onclick="rzSentence()">🧩 جمله‌سازی با کلمه‌ها</button>'
+  +'<button class="primary" style="margin:6px 0;background:linear-gradient(135deg,#0aa5c2,#12a87a)" onclick="rzSmart()">🧠 مرور هوشمند کلمه‌های سخت ('+S.hard.length+')</button>'
+  +'<button class="primary" style="margin:6px 0;background:linear-gradient(135deg,#7c5cff,#1e4fd8)" onclick="rzChallenge()">'+(done?'✅ چالش امروز تمام شد':'🔥 چالش روزانه: ۱۰ سؤال، ۳۰ امتیاز')+'</button>'
+  +'<div id="rzBody"></div>';
+  home.prepend(d);
+}
+function rzWords(){const c=course();return [0,1,2,3].flatMap(l=>allWords(l))}
+function rzSentence(){
+  const c=course(),ws=rzWords().filter(w=>!/\s/.test(w[c.to]));
+  const w=ws[Math.floor(Math.random()*ws.length)];
+  const T={en:['I','like','the'],de:['Ich','mag','das'],fa:['من','دوست','دارم']};
+  const parts=[...(T[c.to]||T.en),w[c.to]];
+  rzGame={type:'sent',answer:parts.join(' '),picked:[],word:w};
+  const shuffled=[...parts].sort(()=>Math.random()-.5);
+  document.getElementById('rzBody').innerHTML='<p class="sub">جمله را با کلمه‌ها بساز؛ کلمهٔ تازه: <b>'+w[c.to]+'</b> = '+w[c.from]+'</p>'
+  +'<div id="rzPicked" style="min-height:44px;border:2px dashed rgba(125,240,220,.4);border-radius:14px;padding:10px;margin:8px 0;font-size:19px;font-weight:800"></div>'
+  +'<div class="tabs">'+shuffled.map(p=>'<button onclick="rzPick(this,\''+p.replace(/'/g,"\\'")+'\')">'+p+'</button>').join('')+'</div>'
+  +'<button class="primary" onclick="rzCheckSent()">بررسی جمله</button><p class="sub" id="rzFb"></p>';
+}
+function rzPick(btn,p){rzGame.picked.push(p);btn.disabled=true;btn.style.opacity=.35;document.getElementById('rzPicked').textContent=rzGame.picked.join(' ');speak(p)}
+function rzCheckSent(){
+  const ok=rzGame.picked.join(' ')===rzGame.answer,fb=document.getElementById('rzFb');
+  if(ok){S.xp+=10;save();fb.textContent='آفرین! جمله درست شد ⭐ +۱۰ امتیاز';speak(rzGame.answer)}
+  else fb.textContent='نزدیک بود! جملهٔ درست: '+rzGame.answer;
+}
+function rzQuiz(words,title,onDone){
+  rzGame={type:'quiz',words,i:0,score:0,onDone};
+  document.getElementById('rzBody').innerHTML='<p class="sub">'+title+'</p><div id="rzQ"></div>';
+  rzAsk();
+}
+function rzAsk(){
+  const c=course(),g=rzGame,box=document.getElementById('rzQ');if(!box)return;
+  if(g.i>=g.words.length){box.innerHTML='<p class="sub">تمام شد! امتیاز: '+g.score+' از '+g.words.length+'</p>';if(g.onDone)g.onDone(g.score);return}
+  const w=g.words[g.i],pool=rzWords().filter(x=>x[c.from]!==w[c.from]).sort(()=>Math.random()-.5).slice(0,3);
+  const opts=[w,...pool].sort(()=>Math.random()-.5);
+  box.innerHTML='<p class="sub">سؤال '+(g.i+1)+' از '+g.words.length+'</p><div class="q word">'+w[c.to]+'</div>'
+  +'<div class="opts">'+opts.map(o=>'<button onclick="rzAns(this,\''+o[c.from].replace(/'/g,"\\'")+'\',\''+w[c.from].replace(/'/g,"\\'")+'\',\''+w[c.to].replace(/'/g,"\\'")+'\')">'+o[c.from]+'</button>').join('')+'</div>';
+  speak(w[c.to]);
+}
+function rzAns(btn,picked,right,word){
+  const g=rzGame,c=course();
+  if(picked===right){btn.classList.add('right');g.score++;S.xp+=2;
+    S.hard=S.hard.filter(h=>h!==word);}
+  else{btn.classList.add('wrong');if(!S.hard.includes(word))S.hard.push(word)}
+  save();setTimeout(()=>{g.i++;rzAsk()},700);
+}
+function rzSmart(){
+  const c=course();let ws=rzWords().filter(w=>S.hard.includes(w[c.to]));
+  if(ws.length<4)ws=[...ws,...rzWords().sort(()=>Math.random()-.5).slice(0,8)];
+  rzQuiz(ws.sort(()=>Math.random()-.5).slice(0,10),'مرور هوشمند: کلمه‌های سخت بیشتر می‌آیند و با جواب درست از فهرست سخت حذف می‌شوند.');
+}
+function rzChallenge(){
+  const today=new Date().toDateString();
+  if(S.chalDay===today){document.getElementById('rzBody').innerHTML='<p class="sub">چالش امروز را انجام داده‌ای؛ فردا دوباره بیا 🔥 زنجیره: '+S.streak+' روز</p>';return}
+  const ws=rzWords().sort(()=>Math.random()-.5).slice(0,10);
+  rzQuiz(ws,'چالش روزانه: ۱۰ سؤال؛ با تمام کردنش ۳۰ امتیاز و شعلهٔ امروز را می‌گیری.',score=>{
+    S.chalDay=today;S.xp+=30;
+    if(S.lastDay!==today){S.streak++;S.lastDay=today}
+    save();const b=document.getElementById('rzQ');if(b)b.innerHTML+='<p class="sub">🎉 چالش امروز کامل شد! +۳۰ امتیاز، زنجیره: '+S.streak+' روز</p>';
+  });
+}
+// natural voice: prefer high-quality device voice, warmer rate/pitch
+{const _sp=speak;speak=function(text,langOverride){
+  const lang=(langOverride||course().voice);
+  try{
+    const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith(lang.slice(0,2)));
+    const good=vs.find(v=>/natural|neural|premium|enhanced|google/i.test(v.name))||vs[0];
+    if(good&&lang.slice(0,2)!=='fa'){
+      const cap=document.getElementById('voicecap');
+      if(cap){cap.textContent='🔊 '+text+'  •  تلفظ: '+pron(text,lang.slice(0,2));cap.classList.add('on');clearTimeout(speak.t);speak.t=setTimeout(()=>cap.classList.remove('on'),3000)}
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(text);u.voice=good;u.lang=lang;u.rate=.92;u.pitch=1.05;
+      speechSynthesis.speak(u);return;
+    }
+  }catch(e){}
+  _sp(text,langOverride);
+}}
+setTimeout(rzCard,300);setInterval(rzCard,2000);
+</script></body>
 </html>
