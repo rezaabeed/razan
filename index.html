@@ -455,5 +455,36 @@ function rzChallenge(){
   _sp(text,langOverride);
 }}
 setTimeout(rzCard,300);setInterval(rzCard,2000);
+// Razan dictation: hear the word, type it
+function rzDict(){
+  const c=course(),ws=rzWords().filter(w=>!/\s/.test(w[c.to]));
+  const w=ws[Math.floor(Math.random()*ws.length)];
+  rzGame={type:'dict',word:w,tries:0};
+  document.getElementById('rzBody').innerHTML='<p class="sub">🎧 دیکته: کلمه را بشنو و بنویس ('+c.toName+')</p>'
+  +'<button class="primary" style="margin:6px 0" onclick="speak(rzGame.word[course().to])">🔊 دوباره بشنو</button>'
+  +'<input id="rzDictIn" autocomplete="off" autocapitalize="none" placeholder="اینجا بنویس…" style="width:100%;padding:14px;font-size:19px;margin:6px 0">'
+  +'<button class="primary" onclick="rzDictCheck()">بررسی</button><p class="sub" id="rzFb"></p>';
+  setTimeout(()=>{speak(w[c.to]);const i=document.getElementById('rzDictIn');if(i)i.focus()},250);
+}
+function rzDictCheck(){
+  const c=course(),w=rzGame.word,inp=document.getElementById('rzDictIn'),fb=document.getElementById('rzFb');
+  if(normAns(inp.value)===normAns(w[c.to])){
+    S.xp+=8;S.hard=S.hard.filter(h=>h!==w[c.to]);save();
+    fb.innerHTML='آفرین! درست نوشتی ⭐ +۸ امتیاز<br><button class="primary" style="margin-top:8px" onclick="rzDict()">کلمهٔ بعدی 🎧</button>';
+  }else{
+    rzGame.tries++;
+    if(!S.hard.includes(w[c.to]))S.hard.push(w[c.to]);save();
+    fb.textContent=rzGame.tries>=2?('کلمه این بود: '+w[c.to]+' = '+w[c.from]+' — دوباره بشنو و بنویسش'):'نه، دوباره گوش بده و تلاش کن 🎧';
+    speak(w[c.to]);
+  }
+}
+setInterval(()=>{const b=document.getElementById('rzExtras');
+  if(b&&!document.getElementById('rzDictBtn')){
+    const btn=document.createElement('button');btn.id='rzDictBtn';btn.className='primary';
+    btn.style.cssText='margin:6px 0;background:linear-gradient(135deg,#f59a45,#e11d78)';
+    btn.textContent='🎧 دیکتهٔ شنیداری: بشنو و بنویس';
+    btn.onclick=rzDict;
+    const body=document.getElementById('rzBody');b.insertBefore(btn,body);
+  }},1200);
 </script></body>
 </html>
