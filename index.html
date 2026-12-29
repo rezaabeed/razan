@@ -486,5 +486,21 @@ setInterval(()=>{const b=document.getElementById('rzExtras');
     btn.onclick=rzDict;
     const body=document.getElementById('rzBody');b.insertBefore(btn,body);
   }},1200);
+// Weekly streak dots in extras
+{const _rzHome=typeof renderHome==='function'?renderHome:null;
+function rzWeek(){
+  const box=document.getElementById('rzExtras');if(!box||document.getElementById('rzWeek'))return;
+  const days=['ش','ی','د','س','چ','پ','ج'];const today=new Date();
+  let h='<div id="rzWeek" style="display:flex;gap:6px;justify-content:center;margin:10px 0">';
+  for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);
+    const k=d.toISOString().slice(0,10);
+    const done=(S.days&&S.days[k])||(S.lastDay===k);
+    h+='<span title="'+k+'" style="width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;'
+      +(done?'background:linear-gradient(135deg,#f59a45,#f97316);color:#fff':'background:rgba(255,255,255,.12);color:#a7c9c2')
+      +'">'+days[(d.getDay()+1)%7]+'</span>'}
+  box.insertAdjacentHTML('beforeend',h+'</div>');
+}
+setInterval(rzWeek,800);
+}
 </script></body>
 </html>
