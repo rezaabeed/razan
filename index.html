@@ -502,5 +502,58 @@ function rzWeek(){
 }
 setInterval(rzWeek,800);
 }
+// Winding road path like a city map journey
+{const st=document.createElement('style');st.textContent=`
+.roadWrap{position:relative;margin:10px auto;max-width:430px}
+.roadSvg{position:absolute;inset:0;width:100%;height:100%}
+.station{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:2}
+.station button{width:74px;height:74px;border-radius:50%;font-size:26px;border:3px solid rgba(255,255,255,.25);
+ background:rgba(10,45,52,.85);color:#cfe8e2;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer}
+.station.done button{background:linear-gradient(135deg,#22c55e,#0d9488);color:#fff}
+.station.now button{background:linear-gradient(135deg,#ffb03d,#ff7a1a);color:#fff;animation:pulseGlow 1.8s ease-in-out infinite}
+.station.locked button{opacity:.55}
+.station.exam button{border-radius:24px;background:linear-gradient(135deg,#0aa5c2,#1e4fd8);color:#fff}
+.station .lbl{margin-top:5px;font-size:12px;font-weight:800;color:#eef8f6;text-shadow:0 2px 8px rgba(0,0,0,.7);white-space:nowrap}
+.station .stars{font-size:12px;letter-spacing:2px;color:#fbbf24;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.deco{position:absolute;font-size:44px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));z-index:1;opacity:.95}
+.levelPill{position:sticky;top:8px;z-index:5;display:flex;align-items:center;gap:10px;max-width:430px;margin:10px auto;
+ background:rgba(6,32,38,.78);backdrop-filter:blur(12px);border:1px solid rgba(125,240,220,.3);border-radius:999px;padding:8px 14px;color:#eef8f6;font-weight:800}
+.levelPill .badge{background:#22d3ee;color:#062a30;border-radius:999px;padding:4px 12px}
+`;document.head.appendChild(st);
+const DECOS=['🏠','🚋','⛲','🌳','🏰','🗼','🌉','🎡','⛪','🏙️'];
+const _rh=renderHome;
+renderHome=function(){_rh();
+  const us=units().filter(u=>u.level>=S.level);
+  const stepY=150,H=us.length*stepY+160;
+  let pts=[],firstOpen=true,html='';
+  us.forEach((u,i)=>{
+    const x=50+Math.sin(i*0.85)*30, y=110+i*stepY;
+    pts.push([x,y]);
+    const done=S.done[S.course+':'+u.id];
+    const cls=u.exam?'exam':done?'done':firstOpen?'now':'locked';
+    if(!done)firstOpen=false;
+    const icon=u.exam?'🏆':done?'⭐':cls==='now'?'🪶':'🔒';
+    const stars=done?'★★★':'☆☆☆';
+    html+='<div class="station '+cls+'" style="left:'+x+'%;top:'+y+'px">'
+      +'<div class="stars">'+stars+'</div>'
+      +'<button onclick="startUnit(\''+u.id+'\')">'+icon+'</button>'
+      +'<div class="lbl">'+(i+1)+' · '+u.title+'</div></div>';
+    if(i%2===0){const dx=x<50?86:14;
+      html+='<div class="deco" style="left:'+dx+'%;top:'+(y-30)+'px;transform:translateX(-50%)">'+DECOS[i%DECOS.length]+'</div>'}
+  });
+  let d='M '+(pts[0][0]*4.3)+' '+pts[0][1];
+  for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];
+    d+=' C '+(x0*4.3)+' '+((y0+y1)/2)+', '+(x1*4.3)+' '+((y0+y1)/2)+', '+(x1*4.3)+' '+y1}
+  const svg='<svg class="roadSvg" viewBox="0 0 430 '+H+'" preserveAspectRatio="none">'
+    +'<path d="'+d+'" fill="none" stroke="#1e3a8a" stroke-width="46" stroke-linecap="round" opacity=".85"/>'
+    +'<path d="'+d+'" fill="none" stroke="#2b4c9b" stroke-width="38" stroke-linecap="round"/>'
+    +'<path d="'+d+'" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 16" opacity=".8"/></svg>';
+  const pill='<div class="levelPill"><span class="badge">'+LEVELS[S.level]+'</span><span>'+course().label+'</span><span style="margin-inline-start:auto">🪶 رزان</span></div>';
+  const tips=document.querySelectorAll('#path .tip');
+  let tipHtml='';tips.forEach(t=>tipHtml+=t.outerHTML);
+  $('path').innerHTML=tipHtml+pill+'<div class="roadWrap" style="height:'+H+'px">'+svg+html+'</div>'
+    +'<p class="sub">مسیر ادامه دارد؛ بعد از B2 مرور و چالش هفتگی می‌آید.</p>';
+};
+}
 </script></body>
 </html>
