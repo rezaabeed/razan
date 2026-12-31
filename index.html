@@ -555,5 +555,18 @@ renderHome=function(){_rh();
     +'<p class="sub">مسیر ادامه دارد؛ بعد از B2 مرور و چالش هفتگی می‌آید.</p>';
 };
 }
+// Contrast fix: readable buttons on dark green
+{const st=document.createElement('style');st.textContent=`
+button{background:rgba(13,61,66,.88)!important;color:#eef8f6!important;border:1px solid rgba(125,240,220,.35)!important}
+button.on,button.primary{background:linear-gradient(135deg,#f59a45,#f97316)!important;color:#fff!important;border:0!important}
+.opts button{background:rgba(13,61,66,.88)!important;color:#eef8f6!important}
+.opts button.right{background:linear-gradient(135deg,#22c55e,#0d9488)!important;color:#fff!important}
+.opts button.wrong{background:linear-gradient(135deg,#ef4444,#b91c1c)!important;color:#fff!important}
+input,select,textarea{background:rgba(6,42,48,.9)!important;color:#eef8f6!important;border:1px solid rgba(125,240,220,.4)!important}
+input::placeholder,textarea::placeholder{color:#a7c9c2!important}
+.card,.tip,.stat{background:rgba(13,61,66,.72)!important;color:#eef8f6!important;border:1px solid rgba(125,240,220,.22)}
+.sub,.mute,.hint{color:#a7c9c2!important}
+a{color:#2dd4bf!important}
+`;document.head.appendChild(st)}
 </script></body>
 </html>
